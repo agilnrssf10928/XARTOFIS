@@ -33,14 +33,29 @@ export default function ContactButtons() {
   return (
     <div style={{
       minHeight: "100vh",
-      background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+      background: "url('https://files.catbox.moe/cg73ur.jpg') center/cover no-repeat fixed",
+      backgroundColor: "#667eea",
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
       padding: "20px",
-      fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif"
+      fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif",
+      position: "relative"
     }}>
+      {/* Overlay untuk darkening */}
       <div style={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        background: "rgba(0, 0, 0, 0.4)",
+        pointerEvents: "none"
+      }} />
+      
+      <div style={{
+        position: "relative",
+        zIndex: 1,
         textAlign: "center",
         background: "white",
         padding: "60px 40px",
