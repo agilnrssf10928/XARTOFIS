@@ -16,142 +16,313 @@
             background: url('https://files.catbox.moe/cg73ur.jpg') center/cover no-repeat fixed;
             background-color: #667eea;
             min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
+            overflow-x: hidden;
         }
 
-        .bg-overlay {
+        /* ===== Hamburger Button ===== */
+        .menu-btn {
             position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.4);
-            pointer-events: none;
-        }
-
-        .container {
-            position: relative;
-            z-index: 1;
-            text-align: center;
-            background: white;
-            padding: 60px 40px;
-            border-radius: 16px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
-            max-width: 400px;
-            width: 100%;
-        }
-
-        .icon {
-            font-size: 48px;
-            margin-bottom: 24px;
-        }
-
-        h1 {
-            font-size: 28px;
-            color: #1a1a1a;
-            margin-bottom: 12px;
-            font-weight: 600;
-        }
-
-        .subtitle {
-            font-size: 16px;
-            color: #666;
-            margin-bottom: 40px;
-            line-height: 1.5;
-        }
-
-        .button-group {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-            margin-top: 30px;
-        }
-
-        .btn {
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            width: 48px;
+            height: 48px;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            cursor: pointer;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            padding: 20px 16px;
-            border: none;
-            border-radius: 12px;
+            gap: 6px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .menu-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 6px 28px rgba(0, 0, 0, 0.3);
+            transform: scale(1.05);
+        }
+
+        .menu-btn span {
+            display: block;
+            width: 22px;
+            height: 2.5px;
+            background: #fff;
+            border-radius: 2px;
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+
+        /* Animasi jadi X saat open */
+        .menu-btn.open span:nth-child(1) {
+            transform: translateY(8.5px) rotate(45deg);
+        }
+        .menu-btn.open span:nth-child(2) {
+            opacity: 0;
+            transform: scaleX(0);
+        }
+        .menu-btn.open span:nth-child(3) {
+            transform: translateY(-8.5px) rotate(-45deg);
+        }
+
+        /* ===== Overlay gelap saat menu terbuka ===== */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35);
+            z-index: 40;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+            pointer-events: none;
+        }
+
+        .overlay.show {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        /* ===== Sidebar Panel ===== */
+        .container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 50;
+            width: 300px;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.18);
+            padding: 80px 24px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: 8px 0 40px rgba(0, 0, 0, 0.25);
+            transform: translateX(-100%);
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .container.open {
+            transform: translateX(0);
+        }
+
+        .icon {
+            font-size: 40px;
+            margin-bottom: 14px;
+            text-align: center;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+            opacity: 0;
+            transform: translateY(12px);
+            transition: all 0.4s ease 0.15s;
+        }
+
+        .container.open .icon {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h1 {
+            font-size: 20px;
+            color: #ffffff;
+            margin-bottom: 6px;
+            font-weight: 700;
+            text-align: center;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.4);
+            opacity: 0;
+            transform: translateY(12px);
+            transition: all 0.4s ease 0.2s;
+        }
+
+        .container.open h1 {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 28px;
+            text-align: center;
+            text-shadow: 0 1px 6px rgba(0,0,0,0.3);
+            opacity: 0;
+            transform: translateY(12px);
+            transition: all 0.4s ease 0.25s;
+        }
+
+        .container.open .subtitle {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 14px;
+            padding: 15px 18px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 14px;
             font-size: 14px;
             font-weight: 600;
             cursor: pointer;
             text-decoration: none;
-            transition: all 0.3s ease;
             color: white;
+            text-align: left;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: 
+                transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.3s ease,
+                background 0.3s ease,
+                border-color 0.3s ease,
+                opacity 0.4s ease;
         }
 
+        .container.open .btn {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .container.open .btn:nth-child(1) { transition-delay: 0.2s; }
+        .container.open .btn:nth-child(2) { transition-delay: 0.28s; }
+        .container.open .btn:nth-child(3) { transition-delay: 0.36s; }
+        .container.open .btn:nth-child(4) { transition-delay: 0.44s; }
+
         .btn:hover {
-            transform: translateY(-2px);
+            transform: translateX(6px) scale(1.03);
+            background: rgba(255, 255, 255, 0.22);
+            border-color: rgba(255, 255, 255, 0.35);
+            box-shadow: 
+                0 10px 28px rgba(0, 0, 0, 0.25),
+                0 0 20px rgba(255, 255, 255, 0.1);
         }
 
         .btn:active {
-            transform: translateY(0);
+            transform: translateX(2px) scale(0.98);
         }
 
         .btn-icon {
-            font-size: 28px;
+            font-size: 22px;
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
         }
 
+        .btn:hover .btn-icon {
+            transform: scale(1.15);
+        }
+
+        /* Warna aksen tipis di kiri tombol */
         .btn-wa {
-            background: linear-gradient(135deg, #25d366 0%, #20ba5a 100%);
-            box-shadow: 0 8px 24px rgba(37, 211, 102, 0.3);
+            border-left: 3px solid #25d366;
         }
 
         .btn-wa:hover {
-            box-shadow: 0 12px 32px rgba(37, 211, 102, 0.4);
-            background: linear-gradient(135deg, #20ba5a 0%, #1aa84e 100%);
+            box-shadow: 
+                0 10px 28px rgba(37, 211, 102, 0.25),
+                0 0 20px rgba(37, 211, 102, 0.15);
+            border-color: rgba(37, 211, 102, 0.4);
         }
 
         .btn-ig {
-            background: linear-gradient(135deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
-            box-shadow: 0 8px 24px rgba(224, 108, 131, 0.3);
+            border-left: 3px solid #e6683c;
         }
 
         .btn-ig:hover {
-            box-shadow: 0 12px 32px rgba(224, 108, 131, 0.4);
-            filter: brightness(1.1);
+            box-shadow: 
+                0 10px 28px rgba(224, 108, 131, 0.25),
+                0 0 20px rgba(224, 108, 131, 0.15);
+            border-color: rgba(224, 108, 131, 0.4);
+        }
+
+        /* Mobile full width */
+        @media (max-width: 480px) {
+            .container {
+                width: 85%;
+                max-width: 300px;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="bg-overlay"></div>
-    <div class="container">
+
+    <!-- Tombol Garis Tiga -->
+    <button class="menu-btn" id="menuBtn" aria-label="Menu">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <!-- Overlay gelap -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Panel Sidebar (transparan) -->
+    <div class="container" id="sidebar">
         <div class="icon">📱</div>
         <h1>ALL MEDSOS KAMI</h1>
         <p class="subtitle">JOIN LEK</p>
         
         <div class="button-group">
-            <!-- Channel WhatsApp Kelas -->
             <a href="https://whatsapp.com/channel/0029Vb8XAKZ23n3jkE9IeE13" class="btn btn-wa">
                 <span class="btn-icon">💬</span>
-                <span>Channel<br>WhatsApp</span>
+                <span>Channel WhatsApp</span>
             </a>
 
-            <!-- WhatsApp Wali Kelas -->
             <a href="https://wa.me/6287750685199" class="btn btn-wa">
                 <span class="btn-icon">👨‍🏫</span>
-                <span>WhatsApp<br>Wali Kelas</span>
+                <span>WhatsApp Wali Kelas</span>
             </a>
 
-            <!-- Instagram Kelas -->
             <a href="https://www.instagram.com/xartofis" class="btn btn-ig">
                 <span class="btn-icon">📸</span>
-                <span>Instagram<br>Kelas</span>
+                <span>Instagram Kelas</span>
             </a>
 
-            <!-- Instagram Wali Kelas -->
             <a href="https://www.instagram.com/widhadrdk_/" class="btn btn-ig">
                 <span class="btn-icon">👩‍💼</span>
-                <span>Instagram<br>Wali Kelas</span>
+                <span>Instagram Wali Kelas</span>
             </a>
         </div>
     </div>
+
+    <script>
+        const menuBtn = document.getElementById('menuBtn');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+
+        function toggleMenu() {
+            menuBtn.classList.toggle('open');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('show');
+        }
+
+        menuBtn.addEventListener('click', toggleMenu);
+        overlay.addEventListener('click', toggleMenu);
+
+        // Tutup dengan tombol Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && sidebar.classList.contains('open')) {
+                toggleMenu();
+            }
+        });
+    </script>
 </body>
 </html>
