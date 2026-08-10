@@ -13,7 +13,8 @@
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: url('https://files.catbox.moe/cg73ur.jpg') center/cover no-repeat fixed;
+            background-color: #667eea;
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -21,7 +22,19 @@
             padding: 20px;
         }
 
+        .bg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            pointer-events: none;
+        }
+
         .container {
+            position: relative;
+            z-index: 1;
             text-align: center;
             background: white;
             padding: 60px 40px;
@@ -108,32 +121,33 @@
     </style>
 </head>
 <body>
+    <div class="bg-overlay"></div>
     <div class="container">
         <div class="icon">📱</div>
-        <h1>Hubungi Kami</h1>
-        <p class="subtitle">Pilih cara komunikasi yang paling mudah untuk Anda</p>
+        <h1>ALL MEDSOS KAMI</h1>
+        <p class="subtitle">JOIN LEK</p>
         
         <div class="button-group">
             <!-- Channel WhatsApp Kelas -->
-            <a href="https://whatsapp.com/channel/YOUR_CHANNEL_ID" class="btn btn-wa">
+            <a href="https://whatsapp.com/channel/0029Vb8XAKZ23n3jkE9IeE13" class="btn btn-wa">
                 <span class="btn-icon">💬</span>
                 <span>Channel<br>WhatsApp</span>
             </a>
 
             <!-- WhatsApp Wali Kelas -->
-            <a href="https://wa.me/62YOUR_NUMBER_WALI_KELAS" class="btn btn-wa">
+            <a href="https://wa.me/6287750685199" class="btn btn-wa">
                 <span class="btn-icon">👨‍🏫</span>
                 <span>WhatsApp<br>Wali Kelas</span>
             </a>
 
             <!-- Instagram Kelas -->
-            <a href="https://instagram.com/YOUR_IG_KELAS" class="btn btn-ig">
+            <a href="https://www.instagram.com/xartofis" class="btn btn-ig">
                 <span class="btn-icon">📸</span>
                 <span>Instagram<br>Kelas</span>
             </a>
 
             <!-- Instagram Wali Kelas -->
-            <a href="https://instagram.com/YOUR_IG_WALI_KELAS" class="btn btn-ig">
+            <a href="https://www.instagram.com/widhadrdk_/" class="btn btn-ig">
                 <span class="btn-icon">👩‍💼</span>
                 <span>Instagram<br>Wali Kelas</span>
             </a>
