@@ -327,6 +327,36 @@
             background: #000;
         }
 
+        .dl-btn {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.65);
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(6px);
+            transition: all 0.2s ease;
+            z-index: 5;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .dl-btn:hover {
+            background: rgba(167, 139, 250, 0.9);
+            transform: scale(1.1);
+        }
+
+        .dl-btn:active {
+            transform: scale(0.95);
+        }
+
         .empty-state {
             text-align: center;
             color: rgba(255, 255, 255, 0.5);
@@ -511,6 +541,27 @@
         const progressFill = document.getElementById('progressFill');
         const progressText = document.getElementById('progressText');
 
+        async function downloadFile(url, filename) {
+            try {
+                var res = await fetch(url);
+                if (!res.ok) throw new Error('Gagal mengunduh');
+                var blob = await res.blob();
+                var blobUrl = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = filename || 'download';
+                a.style.display = 'none';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 2000);
+            } catch (err) {
+                // Fallback: buka di tab baru (di HP bisa long-press save)
+                console.error(err);
+                window.open(url, '_blank');
+            }
+        }
+
         async function loadGallery() {
             if (!supabaseClient) {
                 galleryGrid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><span>⚠️</span>Supabase belum siap</div>';
@@ -544,12 +595,23 @@
                     item.className = 'media-item';
 
                     if (isVideo) {
-                        item.innerHTML = '<video src="' + publicUrl + '" controls playsinline preload="metadata"></video>';
+                        item.innerHTML = '<video src="' + publicUrl + '" controls playsinline preload="metadata"></video>' +
+                            '<button class="dl-btn" type="button" title="Download" data-url="' + publicUrl + '" data-name="' + file.name + '">⬇️</button>';
                     } else {
-                        item.innerHTML = '<img src="' + publicUrl + '" alt="' + file.name + '" loading="lazy">';
+                        item.innerHTML = '<img src="' + publicUrl + '" alt="' + file.name + '" loading="lazy">' +
+                            '<button class="dl-btn" type="button" title="Download" data-url="' + publicUrl + '" data-name="' + file.name + '">⬇️</button>';
                     }
 
                     galleryGrid.appendChild(item);
+                });
+
+                // Tombol download
+                galleryGrid.querySelectorAll('.dl-btn').forEach(function (btn) {
+                    btn.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        downloadFile(btn.getAttribute('data-url'), btn.getAttribute('data-name'));
+                    });
                 });
             } catch (err) {
                 console.error(err);
