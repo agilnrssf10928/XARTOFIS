@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Channel WhatsApp</title>
+    <title>Galeri Kelas</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         * {
             margin: 0;
@@ -45,7 +46,6 @@
 
         .menu-btn:hover {
             background: rgba(255, 255, 255, 0.25);
-            box-shadow: 0 6px 28px rgba(0, 0, 0, 0.3);
             transform: scale(1.05);
         }
 
@@ -56,10 +56,8 @@
             background: #fff;
             border-radius: 2px;
             transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
         }
 
-        /* Animasi jadi X saat open */
         .menu-btn.open span:nth-child(1) {
             transform: translateY(8.5px) rotate(45deg);
         }
@@ -71,11 +69,11 @@
             transform: translateY(-8.5px) rotate(-45deg);
         }
 
-        /* ===== Overlay gelap saat menu terbuka ===== */
+        /* ===== Overlay ===== */
         .overlay {
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.35);
+            background: rgba(0, 0, 0, 0.4);
             z-index: 40;
             opacity: 0;
             visibility: hidden;
@@ -89,7 +87,7 @@
             pointer-events: auto;
         }
 
-        /* ===== Sidebar Panel ===== */
+        /* ===== Sidebar ===== */
         .container {
             position: fixed;
             top: 0;
@@ -119,14 +117,6 @@
             margin-bottom: 14px;
             text-align: center;
             filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
-            opacity: 0;
-            transform: translateY(12px);
-            transition: all 0.4s ease 0.15s;
-        }
-
-        .container.open .icon {
-            opacity: 1;
-            transform: translateY(0);
         }
 
         h1 {
@@ -136,14 +126,6 @@
             font-weight: 700;
             text-align: center;
             text-shadow: 0 2px 10px rgba(0,0,0,0.4);
-            opacity: 0;
-            transform: translateY(12px);
-            transition: all 0.4s ease 0.2s;
-        }
-
-        .container.open h1 {
-            opacity: 1;
-            transform: translateY(0);
         }
 
         .subtitle {
@@ -152,14 +134,6 @@
             margin-bottom: 28px;
             text-align: center;
             text-shadow: 0 1px 6px rgba(0,0,0,0.3);
-            opacity: 0;
-            transform: translateY(12px);
-            transition: all 0.4s ease 0.25s;
-        }
-
-        .container.open .subtitle {
-            opacity: 1;
-            transform: translateY(0);
         }
 
         .button-group {
@@ -184,80 +158,206 @@
             text-align: left;
             background: rgba(255, 255, 255, 0.12);
             backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-            opacity: 0;
-            transform: translateX(-20px);
-            transition: 
-                transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-                box-shadow 0.3s ease,
-                background 0.3s ease,
-                border-color 0.3s ease,
-                opacity 0.4s ease;
+            transition: all 0.3s ease;
         }
-
-        .container.open .btn {
-            opacity: 1;
-            transform: translateX(0);
-        }
-
-        .container.open .btn:nth-child(1) { transition-delay: 0.2s; }
-        .container.open .btn:nth-child(2) { transition-delay: 0.28s; }
-        .container.open .btn:nth-child(3) { transition-delay: 0.36s; }
-        .container.open .btn:nth-child(4) { transition-delay: 0.44s; }
 
         .btn:hover {
             transform: translateX(6px) scale(1.03);
             background: rgba(255, 255, 255, 0.22);
             border-color: rgba(255, 255, 255, 0.35);
-            box-shadow: 
-                0 10px 28px rgba(0, 0, 0, 0.25),
-                0 0 20px rgba(255, 255, 255, 0.1);
-        }
-
-        .btn:active {
-            transform: translateX(2px) scale(0.98);
         }
 
         .btn-icon {
             font-size: 22px;
             flex-shrink: 0;
-            transition: transform 0.3s ease;
-            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
         }
 
-        .btn:hover .btn-icon {
-            transform: scale(1.15);
+        .btn-wa { border-left: 3px solid #25d366; }
+        .btn-ig { border-left: 3px solid #e6683c; }
+        .btn-gallery { border-left: 3px solid #a78bfa; }
+
+        /* ===== Gallery Panel ===== */
+        .gallery-panel {
+            position: fixed;
+            top: 0;
+            right: 0;
+            z-index: 60;
+            width: min(100%, 520px);
+            height: 100vh;
+            background: rgba(20, 20, 30, 0.75);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-left: 1px solid rgba(255, 255, 255, 0.15);
+            transform: translateX(100%);
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
         }
 
-        /* Warna aksen tipis di kiri tombol */
-        .btn-wa {
-            border-left: 3px solid #25d366;
+        .gallery-panel.open {
+            transform: translateX(0);
         }
 
-        .btn-wa:hover {
-            box-shadow: 
-                0 10px 28px rgba(37, 211, 102, 0.25),
-                0 0 20px rgba(37, 211, 102, 0.15);
-            border-color: rgba(37, 211, 102, 0.4);
+        .gallery-header {
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            flex-shrink: 0;
         }
 
-        .btn-ig {
-            border-left: 3px solid #e6683c;
+        .gallery-header h2 {
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
         }
 
-        .btn-ig:hover {
-            box-shadow: 
-                0 10px 28px rgba(224, 108, 131, 0.25),
-                0 0 20px rgba(224, 108, 131, 0.15);
-            border-color: rgba(224, 108, 131, 0.4);
+        .close-gallery {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
         }
 
-        /* Mobile full width */
+        .close-gallery:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .upload-area {
+            padding: 20px 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            flex-shrink: 0;
+        }
+
+        .upload-btn {
+            width: 100%;
+            padding: 16px;
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.25s ease;
+        }
+
+        .upload-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(167, 139, 250, 0.6);
+        }
+
+        .upload-btn input {
+            display: none;
+        }
+
+        .progress-wrap {
+            margin-top: 12px;
+            display: none;
+        }
+
+        .progress-wrap.show {
+            display: block;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #a78bfa, #818cf8);
+            border-radius: 10px;
+            transition: width 0.2s ease;
+        }
+
+        .progress-text {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 6px;
+            text-align: center;
+        }
+
+        .gallery-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 24px;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .media-item {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.3);
+            aspect-ratio: 1;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .media-item img,
+        .media-item video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .media-item video {
+            background: #000;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.5);
+            padding: 60px 20px;
+            font-size: 14px;
+        }
+
+        .empty-state span {
+            font-size: 40px;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        .loading {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            padding: 40px;
+        }
+
         @media (max-width: 480px) {
             .container {
                 width: 85%;
                 max-width: 300px;
+            }
+            .gallery-panel {
+                width: 100%;
+            }
+            .gallery-grid {
+                grid-template-columns: 1fr 1fr;
             }
         }
     </style>
@@ -271,10 +371,10 @@
         <span></span>
     </button>
 
-    <!-- Overlay gelap -->
+    <!-- Overlay -->
     <div class="overlay" id="overlay"></div>
 
-    <!-- Panel Sidebar (transparan) -->
+    <!-- Sidebar -->
     <div class="container" id="sidebar">
         <div class="icon">📱</div>
         <h1>ALL MEDSOS KAMI</h1>
@@ -286,6 +386,11 @@
                 <span>Channel WhatsApp</span>
             </a>
 
+            <a href="https://wa.me/6287750685199" class="btn btn-wa">
+                <span class="btn-icon">👨‍🏫</span>
+                <span>WhatsApp Wali Kelas</span>
+            </a>
+
             <a href="https://www.instagram.com/xartofis" class="btn btn-ig">
                 <span class="btn-icon">📸</span>
                 <span>Instagram Kelas</span>
@@ -295,14 +400,65 @@
                 <span class="btn-icon">👩‍💼</span>
                 <span>Instagram Wali Kelas</span>
             </a>
+
+            <button class="btn btn-gallery" id="openGalleryBtn" type="button">
+                <span class="btn-icon">🖼️</span>
+                <span>Galeri Kelas</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Gallery Panel -->
+    <div class="gallery-panel" id="galleryPanel">
+        <div class="gallery-header">
+            <h2>🖼️ Galeri Kelas</h2>
+            <button class="close-gallery" id="closeGalleryBtn">✕</button>
+        </div>
+
+        <div class="upload-area">
+            <label class="upload-btn">
+                <span style="font-size: 28px;">☁️</span>
+                <span>Upload Foto / Video</span>
+                <span style="font-size: 12px; opacity: 0.7;">Maks 30MB • JPG, PNG, MP4, dll</span>
+                <input type="file" id="fileInput" accept="image/*,video/*" multiple>
+            </label>
+            <div class="progress-wrap" id="progressWrap">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text" id="progressText">Mengupload...</div>
+            </div>
+        </div>
+
+        <div class="gallery-content">
+            <div class="gallery-grid" id="galleryGrid">
+                <div class="loading">Memuat galeri...</div>
+            </div>
         </div>
     </div>
 
     <script>
+        // ===== SUPABASE CONFIG =====
+        const SUPABASE_URL = 'https://qomfqotdvpdzwydnhtpx.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFvbWZxb3RkdnBkend5ZG5odHB4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY0NTEzMDMsImV4cCI6MjEwMjAyNzMwM30.t1MccU5mOsGuwZC4rDsKC10OYyaDYkHHmExOwP0owsA';
+        const BUCKET = 'gallery';
+
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // ===== UI ELEMENTS =====
         const menuBtn = document.getElementById('menuBtn');
         const sidebar = document.getElementById('sidebar');
         const overlay = document.getElementById('overlay');
+        const galleryPanel = document.getElementById('galleryPanel');
+        const openGalleryBtn = document.getElementById('openGalleryBtn');
+        const closeGalleryBtn = document.getElementById('closeGalleryBtn');
+        const fileInput = document.getElementById('fileInput');
+        const galleryGrid = document.getElementById('galleryGrid');
+        const progressWrap = document.getElementById('progressWrap');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
 
+        // ===== MENU =====
         function toggleMenu() {
             menuBtn.classList.toggle('open');
             sidebar.classList.toggle('open');
@@ -310,13 +466,158 @@
         }
 
         menuBtn.addEventListener('click', toggleMenu);
-        overlay.addEventListener('click', toggleMenu);
-
-        // Tutup dengan tombol Escape
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && sidebar.classList.contains('open')) {
+        overlay.addEventListener('click', () => {
+            if (galleryPanel.classList.contains('open')) {
+                closeGallery();
+            } else {
                 toggleMenu();
             }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (galleryPanel.classList.contains('open')) closeGallery();
+                else if (sidebar.classList.contains('open')) toggleMenu();
+            }
+        });
+
+        // ===== GALLERY PANEL =====
+        function openGallery() {
+            if (sidebar.classList.contains('open')) toggleMenu();
+            galleryPanel.classList.add('open');
+            overlay.classList.add('show');
+            loadGallery();
+        }
+
+        function closeGallery() {
+            galleryPanel.classList.remove('open');
+            overlay.classList.remove('show');
+        }
+
+        openGalleryBtn.addEventListener('click', openGallery);
+        closeGalleryBtn.addEventListener('click', closeGallery);
+
+        // ===== LOAD GALLERY =====
+        async function loadGallery() {
+            galleryGrid.innerHTML = '<div class="loading">Memuat galeri...</div>';
+
+            try {
+                const { data, error } = await supabase.storage
+                    .from(BUCKET)
+                    .list('', {
+                        limit: 100,
+                        sortBy: { column: 'created_at', order: 'desc' }
+                    });
+
+                if (error) throw error;
+
+                if (!data || data.length === 0) {
+                    galleryGrid.innerHTML = `
+                        <div class="empty-state" style="grid-column: 1 / -1;">
+                            <span>📭</span>
+                            Belum ada foto/video.<br>Yuk upload yang pertama!
+                        </div>`;
+                    return;
+                }
+
+                const files = data.filter(f => f.id !== null && f.name);
+
+                if (files.length === 0) {
+                    galleryGrid.innerHTML = `
+                        <div class="empty-state" style="grid-column: 1 / -1;">
+                            <span>📭</span>
+                            Belum ada foto/video.<br>Yuk upload yang pertama!
+                        </div>`;
+                    return;
+                }
+
+                galleryGrid.innerHTML = '';
+
+                for (const file of files) {
+                    const { data: urlData } = supabase.storage
+                        .from(BUCKET)
+                        .getPublicUrl(file.name);
+
+                    const publicUrl = urlData.publicUrl;
+                    const isVideo = (file.metadata && file.metadata.mimetype && file.metadata.mimetype.startsWith('video/')) ||
+                                    /\.(mp4|webm|mov|avi|mkv)$/i.test(file.name);
+
+                    const item = document.createElement('div');
+                    item.className = 'media-item';
+
+                    if (isVideo) {
+                        item.innerHTML = '<video src="' + publicUrl + '" controls playsinline preload="metadata"></video>';
+                    } else {
+                        item.innerHTML = '<img src="' + publicUrl + '" alt="' + file.name + '" loading="lazy">';
+                    }
+
+                    galleryGrid.appendChild(item);
+                }
+            } catch (err) {
+                console.error(err);
+                galleryGrid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <span>⚠️</span>
+                        Gagal memuat galeri.<br>
+                        <small>${err.message || 'Coba refresh'}</small>
+                    </div>`;
+            }
+        }
+
+        // ===== UPLOAD =====
+        fileInput.addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files);
+            if (!files.length) return;
+
+            progressWrap.classList.add('show');
+            progressFill.style.width = '0%';
+            progressText.textContent = 'Mengupload...';
+
+            let done = 0;
+            const total = files.length;
+
+            for (const file of files) {
+                if (file.size > 30 * 1024 * 1024) {
+                    alert('File "' + file.name + '" terlalu besar (maks 30MB)');
+                    continue;
+                }
+
+                if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
+                    alert('File "' + file.name + '" bukan foto/video');
+                    continue;
+                }
+
+                const ext = file.name.split('.').pop();
+                const fileName = Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+
+                try {
+                    const { error } = await supabase.storage
+                        .from(BUCKET)
+                        .upload(fileName, file, {
+                            cacheControl: '3600',
+                            upsert: false,
+                            contentType: file.type
+                        });
+
+                    if (error) throw error;
+
+                    done++;
+                    const percent = Math.round((done / total) * 100);
+                    progressFill.style.width = percent + '%';
+                    progressText.textContent = 'Upload ' + done + '/' + total + ' (' + percent + '%)';
+                } catch (err) {
+                    console.error(err);
+                    alert('Gagal upload "' + file.name + '": ' + err.message);
+                }
+            }
+
+            progressText.textContent = 'Selesai!';
+            setTimeout(() => {
+                progressWrap.classList.remove('show');
+                progressFill.style.width = '0%';
+                fileInput.value = '';
+                loadGallery();
+            }, 800);
         });
     </script>
 </body>
