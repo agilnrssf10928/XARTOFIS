@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Galeri Kelas</title>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         * {
             margin: 0;
@@ -25,15 +24,15 @@
             position: fixed;
             top: 20px;
             left: 20px;
-            z-index: 100;
+            z-index: 9999;
             width: 48px;
             height: 48px;
             border: none;
             border-radius: 12px;
-            background: rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.2);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.3);
             cursor: pointer;
             display: flex;
             flex-direction: column;
@@ -41,11 +40,11 @@
             justify-content: center;
             gap: 6px;
             transition: all 0.3s ease;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
         }
 
         .menu-btn:hover {
-            background: rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.3);
             transform: scale(1.05);
         }
 
@@ -184,7 +183,7 @@
             z-index: 60;
             width: min(100%, 520px);
             height: 100vh;
-            background: rgba(20, 20, 30, 0.75);
+            background: rgba(20, 20, 30, 0.8);
             backdrop-filter: blur(24px);
             -webkit-backdrop-filter: blur(24px);
             border-left: 1px solid rgba(255, 255, 255, 0.15);
@@ -226,7 +225,6 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: background 0.2s;
         }
 
         .close-gallery:hover {
@@ -356,16 +354,13 @@
             .gallery-panel {
                 width: 100%;
             }
-            .gallery-grid {
-                grid-template-columns: 1fr 1fr;
-            }
         }
     </style>
 </head>
 <body>
 
     <!-- Tombol Garis Tiga -->
-    <button class="menu-btn" id="menuBtn" aria-label="Menu">
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu">
         <span></span>
         <span></span>
         <span></span>
@@ -386,10 +381,6 @@
                 <span>Channel WhatsApp</span>
             </a>
 
-            <a href="https://wa.me/6287750685199" class="btn btn-wa">
-                <span class="btn-icon">👨‍🏫</span>
-                <span>WhatsApp Wali Kelas</span>
-            </a>
 
             <a href="https://www.instagram.com/xartofis" class="btn btn-ig">
                 <span class="btn-icon">📸</span>
@@ -412,14 +403,14 @@
     <div class="gallery-panel" id="galleryPanel">
         <div class="gallery-header">
             <h2>🖼️ Galeri Kelas</h2>
-            <button class="close-gallery" id="closeGalleryBtn">✕</button>
+            <button class="close-gallery" id="closeGalleryBtn" type="button">✕</button>
         </div>
 
         <div class="upload-area">
             <label class="upload-btn">
                 <span style="font-size: 28px;">☁️</span>
                 <span>Upload Foto / Video</span>
-                <span style="font-size: 12px; opacity: 0.7;">Maks 30MB • JPG, PNG, MP4, dll</span>
+                <span style="font-size: 12px; opacity: 0.7;">Maks 30MB • JPG, PNG, MP4</span>
                 <input type="file" id="fileInput" accept="image/*,video/*" multiple>
             </label>
             <div class="progress-wrap" id="progressWrap">
@@ -437,56 +428,32 @@
         </div>
     </div>
 
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
     <script>
-        // ===== SUPABASE CONFIG =====
-        const SUPABASE_URL = 'https://qomfqotdvpdzwydnhtpx.supabase.co';
-        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFvbWZxb3RkdnBkend5ZG5odHB4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY0NTEzMDMsImV4cCI6MjEwMjAyNzMwM30.t1MccU5mOsGuwZC4rDsKC10OYyaDYkHHmExOwP0owsA';
-        const BUCKET = 'gallery';
-
-        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-        // ===== UI ELEMENTS =====
+        // ===== MENU (jalan duluan, biar pasti bisa diklik) =====
         const menuBtn = document.getElementById('menuBtn');
         const sidebar = document.getElementById('sidebar');
         const overlay = document.getElementById('overlay');
         const galleryPanel = document.getElementById('galleryPanel');
         const openGalleryBtn = document.getElementById('openGalleryBtn');
         const closeGalleryBtn = document.getElementById('closeGalleryBtn');
-        const fileInput = document.getElementById('fileInput');
-        const galleryGrid = document.getElementById('galleryGrid');
-        const progressWrap = document.getElementById('progressWrap');
-        const progressFill = document.getElementById('progressFill');
-        const progressText = document.getElementById('progressText');
 
-        // ===== MENU =====
         function toggleMenu() {
             menuBtn.classList.toggle('open');
             sidebar.classList.toggle('open');
             overlay.classList.toggle('show');
         }
 
-        menuBtn.addEventListener('click', toggleMenu);
-        overlay.addEventListener('click', () => {
-            if (galleryPanel.classList.contains('open')) {
-                closeGallery();
-            } else {
-                toggleMenu();
-            }
-        });
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                if (galleryPanel.classList.contains('open')) closeGallery();
-                else if (sidebar.classList.contains('open')) toggleMenu();
-            }
-        });
-
-        // ===== GALLERY PANEL =====
         function openGallery() {
-            if (sidebar.classList.contains('open')) toggleMenu();
+            if (sidebar.classList.contains('open')) {
+                menuBtn.classList.remove('open');
+                sidebar.classList.remove('open');
+            }
             galleryPanel.classList.add('open');
             overlay.classList.add('show');
-            loadGallery();
+            if (typeof loadGallery === 'function') loadGallery();
         }
 
         function closeGallery() {
@@ -494,55 +461,86 @@
             overlay.classList.remove('show');
         }
 
-        openGalleryBtn.addEventListener('click', openGallery);
+        menuBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            toggleMenu();
+        });
+
+        overlay.addEventListener('click', function () {
+            if (galleryPanel.classList.contains('open')) {
+                closeGallery();
+            } else if (sidebar.classList.contains('open')) {
+                toggleMenu();
+            }
+        });
+
+        openGalleryBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            openGallery();
+        });
+
         closeGalleryBtn.addEventListener('click', closeGallery);
 
-        // ===== LOAD GALLERY =====
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                if (galleryPanel.classList.contains('open')) closeGallery();
+                else if (sidebar.classList.contains('open')) toggleMenu();
+            }
+        });
+
+        // ===== SUPABASE =====
+        const SUPABASE_URL = 'https://qomfqotdvpdzwydnhtpx.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFvbWZxb3RkdnBkend5ZG5odHB4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY0NTEzMDMsImV4cCI6MjEwMjAyNzMwM30.t1MccU5mOsGuwZC4rDsKC10OYyaDYkHHmExOwP0owsA';
+        const BUCKET = 'galery';
+
+        let supabaseClient = null;
+
+        try {
+            if (window.supabase && window.supabase.createClient) {
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+            } else {
+                console.error('Supabase SDK belum load');
+            }
+        } catch (err) {
+            console.error('Gagal init Supabase:', err);
+        }
+
+        const fileInput = document.getElementById('fileInput');
+        const galleryGrid = document.getElementById('galleryGrid');
+        const progressWrap = document.getElementById('progressWrap');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+
         async function loadGallery() {
+            if (!supabaseClient) {
+                galleryGrid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><span>⚠️</span>Supabase belum siap</div>';
+                return;
+            }
+
             galleryGrid.innerHTML = '<div class="loading">Memuat galeri...</div>';
 
             try {
-                const { data, error } = await supabase.storage
+                const { data, error } = await supabaseClient.storage
                     .from(BUCKET)
-                    .list('', {
-                        limit: 100,
-                        sortBy: { column: 'created_at', order: 'desc' }
-                    });
+                    .list('', { limit: 100, sortBy: { column: 'created_at', order: 'desc' } });
 
                 if (error) throw error;
 
-                if (!data || data.length === 0) {
-                    galleryGrid.innerHTML = `
-                        <div class="empty-state" style="grid-column: 1 / -1;">
-                            <span>📭</span>
-                            Belum ada foto/video.<br>Yuk upload yang pertama!
-                        </div>`;
-                    return;
-                }
-
-                const files = data.filter(f => f.id !== null && f.name);
+                const files = (data || []).filter(function (f) { return f.name && f.id !== null; });
 
                 if (files.length === 0) {
-                    galleryGrid.innerHTML = `
-                        <div class="empty-state" style="grid-column: 1 / -1;">
-                            <span>📭</span>
-                            Belum ada foto/video.<br>Yuk upload yang pertama!
-                        </div>`;
+                    galleryGrid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><span>📭</span>Belum ada foto/video.<br>Yuk upload yang pertama!</div>';
                     return;
                 }
 
                 galleryGrid.innerHTML = '';
 
-                for (const file of files) {
-                    const { data: urlData } = supabase.storage
-                        .from(BUCKET)
-                        .getPublicUrl(file.name);
+                files.forEach(function (file) {
+                    var publicUrl = supabaseClient.storage.from(BUCKET).getPublicUrl(file.name).data.publicUrl;
+                    var isVideo = (file.metadata && file.metadata.mimetype && file.metadata.mimetype.indexOf('video/') === 0) ||
+                                  /\.(mp4|webm|mov|avi|mkv)$/i.test(file.name);
 
-                    const publicUrl = urlData.publicUrl;
-                    const isVideo = (file.metadata && file.metadata.mimetype && file.metadata.mimetype.startsWith('video/')) ||
-                                    /\.(mp4|webm|mov|avi|mkv)$/i.test(file.name);
-
-                    const item = document.createElement('div');
+                    var item = document.createElement('div');
                     item.className = 'media-item';
 
                     if (isVideo) {
@@ -552,46 +550,47 @@
                     }
 
                     galleryGrid.appendChild(item);
-                }
+                });
             } catch (err) {
                 console.error(err);
-                galleryGrid.innerHTML = `
-                    <div class="empty-state" style="grid-column: 1 / -1;">
-                        <span>⚠️</span>
-                        Gagal memuat galeri.<br>
-                        <small>${err.message || 'Coba refresh'}</small>
-                    </div>`;
+                galleryGrid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><span>⚠️</span>Gagal memuat: ' + (err.message || 'error') + '</div>';
             }
         }
 
-        // ===== UPLOAD =====
-        fileInput.addEventListener('change', async (e) => {
-            const files = Array.from(e.target.files);
+        fileInput.addEventListener('change', async function (e) {
+            if (!supabaseClient) {
+                alert('Supabase belum siap. Coba refresh halaman.');
+                return;
+            }
+
+            var files = Array.from(e.target.files);
             if (!files.length) return;
 
             progressWrap.classList.add('show');
             progressFill.style.width = '0%';
             progressText.textContent = 'Mengupload...';
 
-            let done = 0;
-            const total = files.length;
+            var done = 0;
+            var total = files.length;
 
-            for (const file of files) {
+            for (var i = 0; i < files.length; i++) {
+                var file = files[i];
+
                 if (file.size > 30 * 1024 * 1024) {
                     alert('File "' + file.name + '" terlalu besar (maks 30MB)');
                     continue;
                 }
 
-                if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
+                if (file.type.indexOf('image/') !== 0 && file.type.indexOf('video/') !== 0) {
                     alert('File "' + file.name + '" bukan foto/video');
                     continue;
                 }
 
-                const ext = file.name.split('.').pop();
-                const fileName = Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+                var ext = file.name.split('.').pop();
+                var fileName = Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
 
                 try {
-                    const { error } = await supabase.storage
+                    var result = await supabaseClient.storage
                         .from(BUCKET)
                         .upload(fileName, file, {
                             cacheControl: '3600',
@@ -599,20 +598,20 @@
                             contentType: file.type
                         });
 
-                    if (error) throw error;
+                    if (result.error) throw result.error;
 
                     done++;
-                    const percent = Math.round((done / total) * 100);
+                    var percent = Math.round((done / total) * 100);
                     progressFill.style.width = percent + '%';
                     progressText.textContent = 'Upload ' + done + '/' + total + ' (' + percent + '%)';
                 } catch (err) {
                     console.error(err);
-                    alert('Gagal upload "' + file.name + '": ' + err.message);
+                    alert('Gagal upload "' + file.name + '": ' + (err.message || err));
                 }
             }
 
             progressText.textContent = 'Selesai!';
-            setTimeout(() => {
+            setTimeout(function () {
                 progressWrap.classList.remove('show');
                 progressFill.style.width = '0%';
                 fileInput.value = '';
